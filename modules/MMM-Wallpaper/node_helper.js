@@ -92,7 +92,7 @@ module.exports = NodeHelper.create({
 
 	socketNotificationReceived (notification, payload) {
 		if (notification === "GET_WALLPAPERS") {
-			const dir = path.resolve(__dirname, "../../config/darkwallpapers");
+			const dir = path.resolve(__dirname, "../../config", path.basename(payload || "darkwallpapers"));
 			try {
 				const files = fs.readdirSync(dir)
 					.filter(f => /\.(jpe?g|png|gif|webp|bmp|svg)$/i.test(f))
