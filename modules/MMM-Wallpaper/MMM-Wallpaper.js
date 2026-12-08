@@ -1,6 +1,7 @@
 Module.register("MMM-Wallpaper", {
 	defaults: {
-		rotateInterval: 60 * 60 * 1000
+		rotateInterval: 60 * 60 * 1000,
+		folder: "darkwallpapers"
 	},
 
 	getStyles () {
@@ -16,7 +17,7 @@ Module.register("MMM-Wallpaper", {
 		this.saveTimer = null;
 		this.captureConsole();
 		this.addLog("info", ["--- page loaded ---"]);
-		this.sendSocketNotification("GET_WALLPAPERS");
+		this.sendSocketNotification("GET_WALLPAPERS", this.config.folder);
 	},
 
 	captureConsole () {
@@ -163,7 +164,7 @@ Module.register("MMM-Wallpaper", {
 			}
 
 			const img = document.createElement("img");
-			img.src = `config/darkwallpapers/${file}`;
+			img.src = `config/${this.config.folder}/${file}`;
 			img.alt = file;
 			item.appendChild(img);
 
@@ -339,7 +340,7 @@ Module.register("MMM-Wallpaper", {
 	applyWallpaper () {
 		const file = this.wallpapers[this.current];
 		document.documentElement.style.background =
-			`url("config/darkwallpapers/${file}") center / cover no-repeat`;
+			`url("config/${this.config.folder}/${encodeURI(file)}") center / cover no-repeat`;
 	},
 
 	getDom () {
