@@ -37,6 +37,7 @@ module.exports = NodeHelper.create({
 			this.reading = true;
 			this.startReading();
 			this.checkCurrentPlayback();
+			setInterval(() => this.pollPlaybackStatus(), 30000);
 			this.loadNewReleases();
 		}
 	},
@@ -238,6 +239,18 @@ module.exports = NodeHelper.create({
 		return candidates.slice(0, SPOTIFY_NEW_RELEASES_LIMIT).map(({ album, artist, image }) => ({ album, artist, image }));
 	},
 
+	pollPlaybackStatus: function () {
+		const statusCmd = `busctl --json=short get-property ${DBUS_DEST} ${DBUS_PATH} ${DBUS_IFACE} PlaybackStatus 2>/dev/null`;
+		exec(statusCmd, (err, stdout) => {
+			if (err || !stdout.trim()) return;
+			try {
+				this.sendSocketNotification("PLAYBACK_STATUS", JSON.parse(stdout.trim()).data);
+			} catch (e) {
+				// status not available
+			}
+		});
+	},
+
 	checkCurrentPlayback: function () {
 		const self = this;
 		const statusCmd = `busctl --json=short get-property ${DBUS_DEST} ${DBUS_PATH} ${DBUS_IFACE} PlaybackStatus 2>/dev/null`;
@@ -319,6 +332,7 @@ module.exports = NodeHelper.create({
 			try {
 				stream = fs.createReadStream(pipePath, { encoding: "utf8" });
 			} catch (err) {
+				Log.warn(`${self.name}: could not open metadata pipe ${pipePath} - ${err.message}`);
 				setTimeout(openPipe, 5000);
 				return;
 			}
@@ -366,11 +380,13 @@ module.exports = NodeHelper.create({
 				}
 			});
 
-			stream.on("error", () => {
+			stream.on("error", (err) => {
+				Log.warn(`${self.name}: metadata pipe error - ${err.message}`);
 				setTimeout(openPipe, 5000);
 			});
 
 			stream.on("end", () => {
+				Log.info(`${self.name}: metadata pipe closed, reopening`);
 				setTimeout(openPipe, 1000);
 			});
 		};

@@ -28,7 +28,10 @@ Module.register("MMM-MusicDisplay", {
 		this._updateTimer = null;
 		this._marqueeTimer = null;
 		this.hasRealProgress = false;
+		this.renderedMode = null;
 		this.sendSocketNotification("CONFIG", this.config);
+
+		setInterval(() => this.checkStale(), 10000);
 
 		setInterval(() => {
 			if (this.playing && this.progress && this.hasRealProgress) {
@@ -71,17 +74,44 @@ Module.register("MMM-MusicDisplay", {
 		return "MMM-MusicDisplay.njk";
 	},
 
-	getTemplateData: function () {
+	getMode: function () {
 		const hasMetadata = this.metadata && Object.keys(this.metadata).length > 0;
 		const stale = Date.now() - this.lastUpdate > 120000;
-		const isLive = this.playing || (hasMetadata && !stale);
+		if (this.playing || (hasMetadata && !stale)) return "live";
+		if (this.recentTracks.length > 0) return "carousel";
+		return "hidden";
+	},
 
-		let mode = "hidden";
-		if (isLive) {
-			mode = "live";
-		} else if (this.recentTracks.length > 0) {
-			mode = "carousel";
+	checkStale: function () {
+		const idleMs = Date.now() - this.lastUpdate;
+		const pastEnd = this.progress && this.hasRealProgress && this.progress.current > this.progress.end + 30 * 44100;
+		if (this.playing && pastEnd && idleMs > 30000) {
+			this.stopPlayback();
+			return;
 		}
+		if (this.renderedMode === "live" && this.getMode() !== "live") {
+			this.scheduleUpdate();
+		}
+	},
+
+	pausePlayback: function () {
+		if (!this.playing) return;
+		this.playing = false;
+		this.scheduleUpdate();
+	},
+
+	stopPlayback: function () {
+		this.playing = false;
+		this.metadata = {};
+		this.albumArt = null;
+		this.progress = null;
+		this.hasRealProgress = false;
+		this.scheduleUpdate();
+	},
+
+	getTemplateData: function () {
+		const mode = this.getMode();
+		this.renderedMode = mode;
 
 		const n = this.recentTracks.length;
 		const angleStep = n > 0 ? 360 / n : 0;
@@ -213,6 +243,17 @@ Module.register("MMM-MusicDisplay", {
 			return;
 		}
 
+		if (notification === "PLAYBACK_STATUS") {
+			if (this.playing && payload !== "Playing" && Date.now() - this.lastUpdate > 60000) {
+				if (payload === "Paused") {
+					this.pausePlayback();
+				} else {
+					this.stopPlayback();
+				}
+			}
+			return;
+		}
+
 		this.lastUpdate = Date.now();
 
 		if (notification === "METADATA") {
@@ -227,6 +268,8 @@ Module.register("MMM-MusicDisplay", {
 			const img = wrapper && wrapper.querySelector(".music-art");
 			if (img && this.albumArt) {
 				img.src = this.albumArt;
+			} else if (!img && this.albumArt && this.renderedMode === "live") {
+				this.scheduleUpdate();
 			}
 		} else if (notification === "PROGRESS") {
 			const parts = payload.split("/");
@@ -235,25 +278,20 @@ Module.register("MMM-MusicDisplay", {
 				current: parseInt(parts[1]),
 				end: parseInt(parts[2]),
 			};
-			if (this.progress.start > 0) {
+			if (this.progress.end > this.progress.start) {
 				this.hasRealProgress = true;
 			}
 			this.playing = true;
 			this.tickProgress();
 		} else if (notification === "PAUSE") {
-			this.playing = false;
+			this.pausePlayback();
 		} else if (notification === "RESUME") {
 			if (!this.playing) {
 				this.playing = true;
 				this.scheduleUpdate();
 			}
 		} else if (notification === "STOP") {
-			this.playing = false;
-			this.metadata = {};
-			this.albumArt = null;
-			this.progress = null;
-			this.hasRealProgress = false;
-			this.scheduleUpdate();
+			this.stopPlayback();
 		}
 	},
 
