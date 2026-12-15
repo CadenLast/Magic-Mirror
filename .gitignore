@@ -94,3 +94,6 @@ modules/MMM-SportsScores/state.json
 # artist playcounts) - local runtime state, not source
 modules/MMM-MusicDisplay/new_releases_cache.json
 modules/MMM-MusicDisplay/artist_popularity_cache.json
+
+# Bracket Matrix results, team lookup and logos for MMM-MarchMadness
+modules/MMM-MarchMadness/cache/

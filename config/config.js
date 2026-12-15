@@ -119,19 +119,29 @@ let config = {
 			}
 		},
 
+		// NFL pool is off for the offseason - re-enable next season.
+		// {
+		// 	module: "MMM-NFLPool",
+		// 	position: "top_right",
+		// 	config: {
+		// 		gmail: {
+		// 			clientId: "${GMAIL_CLIENT_ID}",
+		// 			clientSecret: "${GMAIL_CLIENT_SECRET}",
+		// 		},
+		// 		geminiKey: keys.gemini,
+		// 		balldontlieKey: keys.balldontlie.nfl,
+		// 		userName: "Caden",
+		// 		refreshInterval: 30 * 60 * 1000,
+		// 		emailScanInterval: 4 * 60 * 60 * 1000
+		// 	}
+		// },
 		{
-			module: "MMM-NFLPool",
+			module: "MMM-MarchMadness",
 			position: "top_right",
 			config: {
-				gmail: {
-					clientId: "${GMAIL_CLIENT_ID}",
-					clientSecret: "${GMAIL_CLIENT_SECRET}",
-				},
-				geminiKey: keys.gemini,
-				balldontlieKey: keys.balldontlie.nfl,
-				userName: "Caden",
-				refreshInterval: 30 * 60 * 1000,
-				emailScanInterval: 4 * 60 * 60 * 1000
+				cbbdKey: keys.cfbd,
+				ncaaApiUrl: keys.ncaaApiUrl,
+				highlightTeams: ["Iowa", "Iowa State", "Northern Iowa", "Creighton", "Drake"]
 			}
 		},
 		{
