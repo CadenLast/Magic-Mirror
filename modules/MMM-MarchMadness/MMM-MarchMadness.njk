@@ -1,37 +1,41 @@
+{% macro side(s, align) %}
+  <div class="mm-side mm-side-{{ align }}">
+    <span class="mm-seed">{{ s.seed }}</span>
+    <span class="mm-logos">
+      {% for t in s.teams %}
+        <span class="{{ t.classes }}">
+          {% if t.logo %}
+            <img src="{{ t.logo }}" alt="{{ t.abbreviation }}" />
+          {% else %}
+            <span class="mm-abbr-fallback">{{ t.abbreviation }}</span>
+          {% endif %}
+        </span>
+      {% endfor %}
+    </span>
+    <span class="mm-name">{{ s.label }}</span>
+  </div>
+{% endmacro %}
+
 <div class="mm-wrapper">
   {% if not loaded %}
     <div class="dimmed small mm-empty">{{ error or "Loading projected bracket…" }}</div>
   {% else %}
     <div class="mm-header">
-      <span class="mm-title">March Madness · Projected Bracket</span>
-      <span class="mm-meta">Bracket Matrix{% if updated %}· {{ updated }}{% endif %}{% if bracketCount %}· {{ bracketCount }} brackets{% endif %}</span>
+      <span class="mm-title">March Madness · Projected Seeds</span>
+      <span class="mm-meta">{{ meta }}</span>
     </div>
-    <div class="mm-bracket" style="width: {{ width }}px; height: {{ height }}px;">
-      <svg class="mm-lines" width="{{ width }}" height="{{ height }}">{% for line in lines %}<path d="{{ line }}" />{% endfor %}</svg>
-      {% for node in nodes %}
-        {% if node.seedLabel %}
-          <div class="mm-seed" style="left: {{ node.left }}px; top: {{ node.top }}px; width: {{ node.size }}px; height: {{ node.size }}px; line-height: {{ node.size }}px;">{{ node.seedLabel }}</div>
-        {% else %}
-          <div
-            class="mm-team{% if node.lost %}mm-lost{% endif %}{% if node.highlight %}mm-highlight{% endif %}{% if node.lostToday %}mm-lost-today{% endif %}{% if node.champion %}mm-champion{% endif %}"
-            style="left: {{ node.left }}px; top: {{ node.top }}px; width: {{ node.size }}px; height: {{ node.size }}px;"
-          >
-            {% if node.logo %}
-              <img src="{{ node.logo }}" alt="{{ node.abbreviation }}" />
-            {% else %}
-              <span class="mm-abbr">{{ node.abbreviation }}</span>
-            {% endif %}
-          </div>
-        {% endif %}
-      {% endfor %}
-      {% if champion %}
-        <div class="mm-champion-label" style="top: {{ champion.top + champion.size + 4 }}px;">
-          <span><i class="fa fa-trophy"></i> {{ champion.name }}</span>
+    <div class="mm-regions">
+      {% for region in regions %}
+        <div class="mm-region">
+          <div class="mm-region-title">{{ region.title }}</div>
+          {% for m in region.matchups %}
+            <div class="mm-matchup">
+              {{ side(m.top, "left") }}
+              {{ side(m.bottom, "right") }}
+            </div>
+          {% endfor %}
         </div>
-      {% endif %}
+      {% endfor %}
     </div>
-    {% if lostTodayCount %}
-      <div class="mm-legend"><span class="mm-legend-dot"></span>Lost today</div>
-    {% endif %}
   {% endif %}
 </div>

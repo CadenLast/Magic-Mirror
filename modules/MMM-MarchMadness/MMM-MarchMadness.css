@@ -3,10 +3,6 @@
   align-self: flex-end;
 }
 
-.MMM-MarchMadness .module-content {
-  min-height: 555px;
-}
-
 .mm-wrapper {
   text-align: left;
 }
@@ -32,52 +28,99 @@
   opacity: 0.7;
 }
 
-.mm-bracket {
-  position: relative;
+.mm-regions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
 }
 
-.mm-lines {
-  position: absolute;
-  inset: 0;
+.mm-region-title {
+  margin-bottom: 3px;
+  font-size: 0.55em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text);
+  opacity: 0.7;
 }
 
-.mm-lines path {
-  fill: none;
-  stroke: rgb(255 255 255 / 22%);
-  stroke-width: 1;
+.mm-region {
+  padding: 4px 6px;
+  background: rgb(0 0 0 / 45%);
+  border-radius: 6px;
+}
+
+.mm-matchup {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  height: 23px;
+}
+
+.mm-matchup + .mm-matchup {
+  border-top: 1px solid rgb(255 255 255 / 12%);
+}
+
+.mm-side {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.55em;
+  line-height: 1;
+}
+
+.mm-side-right {
+  flex-direction: row-reverse;
+}
+
+.mm-side-right .mm-seed {
+  text-align: left;
 }
 
 .mm-seed {
-  position: absolute;
-  font-size: 9px;
-  text-align: center;
+  flex: 0 0 14px;
+  text-align: right;
   color: var(--color-text);
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
-.mm-team {
-  position: absolute;
+.mm-logos {
+  display: flex;
+  gap: 3px;
+}
+
+.mm-logo {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
 }
 
-.mm-team img {
+.mm-logo img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-.mm-abbr {
+.mm-logo-playin {
+  width: 16px;
+  height: 16px;
+}
+
+.mm-abbr-fallback {
   font-size: 7px;
-  line-height: 1;
   color: var(--color-text-bright);
   white-space: nowrap;
 }
 
-.mm-lost {
-  opacity: 0.35;
+.mm-name {
+  overflow: hidden;
+  color: var(--color-text-bright);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .mm-highlight {
@@ -87,49 +130,8 @@
 }
 
 .mm-lost-today {
-  opacity: 1;
   background: rgb(231 76 60 / 35%);
   box-shadow:
     0 0 0 2px #e74c3c,
     0 0 8px rgb(231 76 60 / 80%);
-}
-
-.mm-champion {
-  filter: drop-shadow(0 0 8px rgb(241 196 15 / 55%));
-}
-
-.mm-champion.mm-lost-today {
-  filter: none;
-}
-
-.mm-champion-label {
-  position: absolute;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font-size: 0.6em;
-  color: #f1c40f;
-}
-
-.mm-champion-label span {
-  padding: 0 4px;
-  background: #000;
-}
-
-.mm-legend {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-  font-size: 0.6em;
-  color: var(--color-text);
-  opacity: 0.8;
-}
-
-.mm-legend-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px #e74c3c;
-  background: rgb(231 76 60 / 35%);
 }
