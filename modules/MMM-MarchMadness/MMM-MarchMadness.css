@@ -1,5 +1,5 @@
 .MMM-MarchMadness {
-  width: 430px;
+  width: 500px;
   align-self: flex-end;
 }
 
@@ -36,7 +36,7 @@
 
 .mm-region-title {
   margin-bottom: 3px;
-  font-size: 0.55em;
+  font-size: 0.65em;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--color-text);
@@ -44,7 +44,7 @@
 }
 
 .mm-region {
-  padding: 4px 6px;
+  padding: 5px 8px;
   background: rgb(0 0 0 / 45%);
   border-radius: 6px;
 }
@@ -54,7 +54,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 6px;
-  height: 23px;
+  height: 28px;
 }
 
 .mm-matchup + .mm-matchup {
@@ -64,9 +64,9 @@
 .mm-side {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
-  font-size: 0.55em;
+  font-size: 0.68em;
   line-height: 1;
 }
 
@@ -79,7 +79,7 @@
 }
 
 .mm-seed {
-  flex: 0 0 14px;
+  flex: 0 0 18px;
   text-align: right;
   color: var(--color-text);
   opacity: 0.7;
@@ -94,8 +94,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: 23px;
+  height: 23px;
   border-radius: 50%;
 }
 
@@ -106,8 +106,8 @@
 }
 
 .mm-logo-playin {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
 }
 
 .mm-abbr-fallback {
