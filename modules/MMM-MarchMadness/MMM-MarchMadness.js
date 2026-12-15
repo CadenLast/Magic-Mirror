@@ -56,7 +56,7 @@ Module.register("MMM-MarchMadness", {
 		return {
 			seed: slot.seed,
 			playIn,
-			label: slot.teams.map((t) => t.abbreviation).join("/"),
+			label: playIn ? "" : slot.teams[0]?.abbreviation || "",
 			teams: slot.teams.map((t) => this.teamView(t, playIn))
 		};
 	},
