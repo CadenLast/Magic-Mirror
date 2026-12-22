@@ -79,7 +79,7 @@ Module.register("MMM-Radar", {
 		}).setView([this.config.lat, this.config.lon], this.config.zoom);
 
 
-		L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png").addTo(this.map);
+		L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}").addTo(this.map);
 
 		this.map.on("zoomend moveend", () => {
 			if (!this._resetting) document.dispatchEvent(new Event("mm-activity"));
