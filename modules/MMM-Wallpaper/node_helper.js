@@ -4,6 +4,8 @@ const readline = require("readline");
 const path = require("path");
 const { spawn, execFile } = require("child_process");
 
+const IMAGE_PATTERN = /\.(jpe?g|png|gif|webp|bmp|svg)$/i;
+
 const SERVICES = {
 	RESTART_APP: "magicmirror",
 	RESTART_WORDBOT: "wordbot"
@@ -91,15 +93,29 @@ module.exports = NodeHelper.create({
 	},
 
 	socketNotificationReceived (notification, payload) {
-		if (notification === "GET_WALLPAPERS") {
+		if (notification === "GET_FOLDERS") {
+			const configDir = path.resolve(__dirname, "../../config");
+			const folders = fs.readdirSync(configDir, { withFileTypes: true })
+				.filter((entry) => entry.isDirectory())
+				.map((entry) => entry.name)
+				.filter((name) => {
+					try {
+						return fs.readdirSync(path.join(configDir, name)).some((f) => IMAGE_PATTERN.test(f));
+					} catch {
+						return false;
+					}
+				})
+				.sort();
+			this.sendSocketNotification("FOLDERS", folders);
+		} else if (notification === "GET_WALLPAPERS") {
 			const dir = path.resolve(__dirname, "../../config", path.basename(payload || "darkwallpapers"));
 			try {
 				const files = fs.readdirSync(dir)
-					.filter(f => /\.(jpe?g|png|gif|webp|bmp|svg)$/i.test(f))
+					.filter((f) => IMAGE_PATTERN.test(f))
 					.sort();
-				this.sendSocketNotification("WALLPAPERS", files);
+				this.sendSocketNotification("WALLPAPERS", { folder: payload, files });
 			} catch {
-				this.sendSocketNotification("WALLPAPERS", []);
+				this.sendSocketNotification("WALLPAPERS", { folder: payload, files: [] });
 			}
 		} else if (notification === "GET_SERVER_LOG") {
 			this.sendSocketNotification("SERVER_LOG", { lines: this.serverLines, reset: true });
