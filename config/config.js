@@ -196,7 +196,7 @@ let config = {
 			module: "MMM-Wallpaper",
 			config: {
 				rotateInterval: 60 * 60 * 1000,
-				folder: "christmaswallpapers",
+				folder: "darkwallpapers",
 			}
 		},
 		{

@@ -10,14 +10,18 @@ Module.register("MMM-Wallpaper", {
 
 	start () {
 		this.wallpapers = [];
+		this.folders = [];
+		this.folder = localStorage.getItem("wallpaperFolder") || this.config.folder;
 		this.current = 0;
+		this.rotationStarted = false;
 		this.pickerVisible = false;
 		this.logs = this.loadLogs();
 		this.logEl = null;
 		this.saveTimer = null;
 		this.captureConsole();
 		this.addLog("info", ["--- page loaded ---"]);
-		this.sendSocketNotification("GET_WALLPAPERS", this.config.folder);
+		this.sendSocketNotification("GET_WALLPAPERS", this.folder);
+		this.sendSocketNotification("GET_FOLDERS");
 	},
 
 	captureConsole () {
@@ -104,9 +108,32 @@ Module.register("MMM-Wallpaper", {
 			this.renderWifi(payload);
 			return;
 		}
-		if (notification === "WALLPAPERS" && payload.length) {
-			this.wallpapers = payload;
-			this.pickRandom();
+		if (notification === "FOLDERS") {
+			this.folders = payload;
+			this.renderFolders();
+			return;
+		}
+		if (notification === "WALLPAPERS") {
+			this.receiveWallpapers(payload);
+		}
+	},
+
+	receiveWallpapers ({ folder, files }) {
+		if (folder !== this.folder) {
+			return;
+		}
+		if (!files.length) {
+			if (folder !== this.config.folder) {
+				this.setFolder(this.config.folder);
+			}
+			return;
+		}
+		this.wallpapers = files;
+		this.current = -1;
+		this.pickRandom();
+		this.renderGrid();
+		if (!this.rotationStarted) {
+			this.rotationStarted = true;
 			const msUntilNextHour = (60 - new Date().getMinutes()) * 60000 - new Date().getSeconds() * 1000 - new Date().getMilliseconds();
 			setTimeout(() => {
 				this.pickRandom();
@@ -114,6 +141,75 @@ Module.register("MMM-Wallpaper", {
 			}, msUntilNextHour);
 			this.attachClockClickHandler();
 		}
+	},
+
+	setFolder (folder) {
+		this.folder = folder;
+		try {
+			localStorage.setItem("wallpaperFolder", folder);
+		} catch {
+			// storage unavailable
+		}
+		this.renderFolders();
+		this.sendSocketNotification("GET_WALLPAPERS", folder);
+	},
+
+	folderLabel (folder) {
+		return folder.replace(/wallpapers?$/i, "") || folder;
+	},
+
+	renderFolders () {
+		if (!this.folderEl) {
+			return;
+		}
+		this.folderEl.textContent = "";
+		this.folders.forEach((folder) => {
+			const button = document.createElement("button");
+			button.className = "wallpaper-folder-button";
+			if (folder === this.folder) {
+				button.classList.add("active");
+			}
+			button.textContent = this.folderLabel(folder);
+			button.addEventListener("click", () => {
+				if (folder !== this.folder) {
+					this.setFolder(folder);
+				}
+			});
+			this.folderEl.appendChild(button);
+		});
+	},
+
+	renderGrid () {
+		const grid = this.gridEl;
+		if (!grid) {
+			return;
+		}
+		grid.textContent = "";
+		this.wallpapers.forEach((file, index) => {
+			const item = document.createElement("div");
+			item.className = "wallpaper-picker-item";
+			if (index === this.current) {
+				item.classList.add("active");
+			}
+
+			const img = document.createElement("img");
+			img.src = `config/${this.folder}/${encodeURI(file)}`;
+			img.alt = file;
+			item.appendChild(img);
+
+			const label = document.createElement("div");
+			label.className = "wallpaper-picker-label";
+			label.textContent = file.replace(/\.[^.]+$/, "");
+			item.appendChild(label);
+
+			item.addEventListener("click", () => {
+				this.current = index;
+				this.applyWallpaper();
+				this.hidePicker();
+			});
+
+			grid.appendChild(item);
+		});
 	},
 
 	attachClockClickHandler () {
@@ -153,36 +249,16 @@ Module.register("MMM-Wallpaper", {
 		title.textContent = "Choose Background";
 		panel.appendChild(title);
 
-		const grid = document.createElement("div");
-		grid.className = "wallpaper-picker-grid";
+		this.folderEl = document.createElement("div");
+		this.folderEl.className = "wallpaper-folder-buttons";
+		panel.appendChild(this.folderEl);
+		this.renderFolders();
+		this.sendSocketNotification("GET_FOLDERS");
 
-		this.wallpapers.forEach((file, index) => {
-			const item = document.createElement("div");
-			item.className = "wallpaper-picker-item";
-			if (index === this.current) {
-				item.classList.add("active");
-			}
-
-			const img = document.createElement("img");
-			img.src = `config/${this.config.folder}/${file}`;
-			img.alt = file;
-			item.appendChild(img);
-
-			const label = document.createElement("div");
-			label.className = "wallpaper-picker-label";
-			label.textContent = file.replace(/\.[^.]+$/, "");
-			item.appendChild(label);
-
-			item.addEventListener("click", () => {
-				this.current = index;
-				this.applyWallpaper();
-				this.hidePicker();
-			});
-
-			grid.appendChild(item);
-		});
-
-		panel.appendChild(grid);
+		this.gridEl = document.createElement("div");
+		this.gridEl.className = "wallpaper-picker-grid";
+		panel.appendChild(this.gridEl);
+		this.renderGrid();
 
 		const wifiTitle = document.createElement("div");
 		wifiTitle.className = "wallpaper-picker-title wallpaper-log-title";
@@ -318,6 +394,8 @@ Module.register("MMM-Wallpaper", {
 		this.pickerVisible = false;
 		this.wifiEl = null;
 		this.serverLogEl = null;
+		this.folderEl = null;
+		this.gridEl = null;
 		if (this.overlayEl) {
 			this.overlayEl.classList.remove("visible");
 			this.logEl = null;
@@ -340,7 +418,7 @@ Module.register("MMM-Wallpaper", {
 	applyWallpaper () {
 		const file = this.wallpapers[this.current];
 		document.documentElement.style.background =
-			`url("config/${this.config.folder}/${encodeURI(file)}") center / cover no-repeat`;
+			`url("config/${this.folder}/${encodeURI(file)}") center / cover no-repeat`;
 	},
 
 	getDom () {

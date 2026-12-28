@@ -33,6 +33,31 @@
   letter-spacing: 1px;
 }
 
+.wallpaper-folder-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.wallpaper-folder-button {
+  padding: 8px 20px;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.7);
+  text-transform: capitalize;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.wallpaper-folder-button.active {
+  color: #000;
+  background: #fff;
+  border-color: #fff;
+}
+
 .wallpaper-picker-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
