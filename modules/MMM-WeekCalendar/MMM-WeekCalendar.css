@@ -71,9 +71,7 @@
 .week-day-col.today .week-day-date,
 .week-day-col.today .week-weather-icon,
 .week-day-col.today .week-weather-high,
-.week-day-col.today .week-weather-low,
-.week-day-col.today .week-weather-precip,
-.week-day-col.today .week-weather-precip .wi {
+.week-day-col.today .week-weather-low {
   color: #82aaff;
   opacity: 1;
 }
@@ -107,16 +105,6 @@
   color: #fff;
   opacity: 0.4;
   margin-left: 5px;
-}
-
-.week-weather-precip {
-  font-size: 18px;
-  opacity: 0.5;
-  margin-top: 1px;
-}
-
-.week-weather-precip .wi {
-  font-size: 11px;
 }
 
 .week-events-container {

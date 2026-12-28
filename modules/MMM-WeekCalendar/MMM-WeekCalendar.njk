@@ -11,15 +11,6 @@
                 <span class="week-weather-high">{{ day.weather.high }}&deg;</span>
                 <span class="week-weather-low">{{ day.weather.low }}&deg;</span>
               </div>
-              {% if day.weather.isPast %}
-                {% if day.weather.precipAmount != null %}
-                  <div class="week-weather-precip"><span class="wi wi-raindrop"></span> {{ day.weather.precipAmount }} in</div>
-                {% endif %}
-              {% else %}
-                {% if day.weather.precipChance != null %}
-                  <div class="week-weather-precip"><span class="wi wi-raindrop"></span> {{ day.weather.precipChance }}%</div>
-                {% endif %}
-              {% endif %}
             </div>
           {% else %}
             <div class="week-day-weather"></div>

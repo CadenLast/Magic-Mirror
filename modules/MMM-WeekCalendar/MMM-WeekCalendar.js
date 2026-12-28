@@ -158,10 +158,7 @@ Module.register("MMM-WeekCalendar", {
 					weather: forecast ? {
 						icon: forecast.weatherType,
 						high: forecast.maxTemperature != null ? Math.round(forecast.maxTemperature) : null,
-						low: forecast.minTemperature != null ? Math.round(forecast.minTemperature) : null,
-						isPast: day.isBefore(today, "day"),
-						precipAmount: forecast.precipitationAmount != null ? parseFloat(forecast.precipitationAmount.toFixed(2)) : null,
-						precipChance: forecast.precipitationProbability != null ? Math.round(forecast.precipitationProbability) : null
+						low: forecast.minTemperature != null ? Math.round(forecast.minTemperature) : null
 					} : null,
 					events: this.getEventsForDay(day).map((event) => ({
 						title: event.title,
